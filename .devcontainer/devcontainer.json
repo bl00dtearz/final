@@ -1,0 +1,15 @@
+{
+  "name": "order-processing",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "forwardPorts": [8080, 15672, 9001],
+  "portsAttributes": {
+    "8080": { "label": "nginx (API)" },
+    "15672": { "label": "RabbitMQ UI" },
+    "9001": { "label": "MinIO console" }
+  },
+  "postCreateCommand": "if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi; if [ -f .env.example ]; then cp -n .env.example .env; fi"
+}

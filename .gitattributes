@@ -1,0 +1,4 @@
+# Shell scripts and configs must keep LF line endings, otherwise they fail inside Linux containers.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
