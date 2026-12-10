@@ -1,0 +1,241 @@
+openapi: 3.0.3
+info:
+  title: Order Service API
+  version: "1.0.0"
+  description: |
+    REST API of the Distributed Order Processing Service (topic T2).
+    The client creates an order and gets 202 Accepted immediately;
+    payment is processed asynchronously by payment-worker through RabbitMQ.
+    Every response contains the field or header `served_by` (the API instance name)
+    so that load balancing through nginx can be verified.
+
+    Timeouts: MongoDB server selection timeout is 3 s, RabbitMQ connection timeout is 3 s.
+    If a dependency does not answer in time, the API returns 503.
+servers:
+  - url: http://localhost:8080
+    description: nginx in front of two order-service instances
+
+paths:
+  /orders:
+    post:
+      summary: Create an order (asynchronous payment)
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderCreate"
+      responses:
+        "202":
+          description: Order accepted and queued for payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderAccepted"
+        "422":
+          description: Validation error (bad email, empty items, quantity out of range, ...)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+        "503":
+          description: MongoDB or RabbitMQ unavailable (for example, during primary election)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /orders/{order_id}:
+    get:
+      summary: Get order status
+      operationId: getOrder
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Order found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: order_id is not a valid UUID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: MongoDB unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /health:
+    get:
+      summary: Liveness check (the process is running)
+      operationId: health
+      responses:
+        "200":
+          description: Alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+
+  /ready:
+    get:
+      summary: Readiness check (MongoDB and RabbitMQ reachable)
+      operationId: ready
+      responses:
+        "200":
+          description: Ready to serve traffic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: A dependency is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+
+components:
+  schemas:
+    OrderItem:
+      type: object
+      required: [product_id, quantity, unit_price]
+      properties:
+        product_id:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{1,40}$"
+          example: "SKU-001"
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 2
+        unit_price:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+          maximum: 100000
+          example: 1500.0
+
+    OrderCreate:
+      type: object
+      required: [customer_email, items]
+      additionalProperties: false
+      properties:
+        customer_email:
+          type: string
+          format: email
+          maxLength: 254
+          example: "student@narxoz.kz"
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/OrderItem"
+
+    OrderAccepted:
+      type: object
+      required: [order_id, status, served_by]
+      properties:
+        order_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        served_by:
+          type: string
+          example: "order-service-1"
+
+    Order:
+      type: object
+      required: [order_id, status, customer_email, items, total_amount, currency, created_at, served_by]
+      properties:
+        order_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          description: |
+            PENDING -> PROCESSING -> PAID | PAYMENT_FAILED.
+            QUEUE_FAILED means the order was saved but could not be queued.
+          enum: [PENDING, PROCESSING, PAID, PAYMENT_FAILED, QUEUE_FAILED]
+        customer_email:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        total_amount:
+          type: number
+          description: Calculated by the server as sum(quantity * unit_price)
+        currency:
+          type: string
+          enum: [KZT]
+        receipt_key:
+          type: string
+          nullable: true
+          description: Object key of the receipt in object storage (MinIO / S3), only for PAID
+        notification:
+          type: string
+          nullable: true
+          enum: [SENT, FAILED, null]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        served_by:
+          type: string
+
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ok, unavailable]
+        served_by:
+          type: string
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+
+    Error:
+      type: object
+      required: [detail, served_by]
+      properties:
+        detail:
+          type: string
+        served_by:
+          type: string
+
+    ValidationError:
+      type: object
+      properties:
+        detail:
+          type: array
+          items:
+            type: object
+        served_by:
+          type: string
