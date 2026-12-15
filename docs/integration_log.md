@@ -5,6 +5,7 @@ Add an entry **every time** components are connected or checked together, even i
 
 | Date | Components | Members | Problem found | Fix and check |
 |---|---|---|---|---|
+| 16.12 | MongoDB rs0, both API replicas, nginx | B (isolated Docker) | No 503 observed with Compose stop, so repeated with SIGKILL to simulate a crash | After mongo2 failed, POST and GET returned 503. First successful POST response at +10.790 s, then GET 200. Verified mongo3 PRIMARY and restarted mongo2 SECONDARY. See logs/db_failover.log and logs/db_stop.log. |
 | 15.12 | Codespaces dev container | A | Codespace started in recovery mode: the docker-in-docker feature cannot be installed on `devcontainers/python:3.12` (now Debian trixie), the bookworm variant failed on an unsigned yarn repository | switched `.devcontainer` to the default `devcontainers/universal:2` image, which has Docker built in |
 | 15.12 | docker compose: MongoDB rs0 + MinIO (PR #6) + RabbitMQ, 2 × order-service, nginx | A | `docker compose up` failed: `pull access denied for minio/minio` — MinIO stopped publishing images to Docker Hub | replaced with `bitnamilegacy/minio` (same server, same env vars), healthcheck via `/minio/health/live`; verified on a GitHub Actions runner: 9 containers healthy, rs0 = 1 PRIMARY + 2 SECONDARY, MinIO 200 |
 | 15.12 | nginx → order-service ×2 → MongoDB, RabbitMQ | A | none | `served_by` alternates 1/2/1/2; POST → 202 + PENDING, GET reads it from the other instance; bad id → 400, bad order → 422; `orders.created` holds 1 durable message (worker not merged yet) |

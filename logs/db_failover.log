@@ -1,0 +1,21 @@
+=== 2026-12-16 00:53:07 +0500 primary before failure: mongo2
+   mongo1:27017 SECONDARY
+   mongo2:27017 PRIMARY
+   mongo3:27017 SECONDARY
+order created before failure: 27851cb1-2458-4fb3-8261-a0e4b5baba3d
+=== docker compose kill -s SIGKILL mongo2
+kill completed at +456 ms
++481..3557 ms POST /orders -> 503   +3557..6980 ms GET /orders/{id} -> 503
++8020..10790 ms POST /orders -> 202   +10790..10863 ms GET /orders/{id} -> 200
++11910..12000 ms POST /orders -> 202   +12000..12060 ms GET /orders/{id} -> 200
++13101..13190 ms POST /orders -> 202   +13190..13246 ms GET /orders/{id} -> 200
++14284..14385 ms POST /orders -> 202   +14385..14462 ms GET /orders/{id} -> 200
+=== first observed HTTP 202 at +10790 ms, new primary: mongo3
+   mongo1:27017 SECONDARY
+   mongo2:27017 (not reachable/healthy)
+   mongo3:27017 PRIMARY
+=== restarting mongo2
+   mongo1:27017 SECONDARY
+   mongo2:27017 SECONDARY
+   mongo3:27017 PRIMARY
+=== mongo2 rejoined as SECONDARY

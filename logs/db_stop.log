@@ -1,0 +1,20 @@
+=== 2026-12-16 00:52:43 +0500 primary before failure: mongo1
+   mongo1:27017 PRIMARY
+   mongo2:27017 SECONDARY
+   mongo3:27017 SECONDARY
+order created before failure: 3486f2b7-b871-43da-be8a-848abbc2e99e
+=== docker compose stop -t 0 mongo1
+stop completed at +581 ms
++610..844 ms POST /orders -> 202   +844..904 ms GET /orders/{id} -> 200
++1943..2034 ms POST /orders -> 202   +2034..2110 ms GET /orders/{id} -> 200
++3152..3247 ms POST /orders -> 202   +3247..3306 ms GET /orders/{id} -> 200
++4349..4452 ms POST /orders -> 202   +4452..4529 ms GET /orders/{id} -> 200
+=== first observed HTTP 202 at +844 ms, new primary: mongo2
+   mongo1:27017 (not reachable/healthy)
+   mongo2:27017 PRIMARY
+   mongo3:27017 SECONDARY
+=== restarting mongo1
+   mongo1:27017 SECONDARY
+   mongo2:27017 PRIMARY
+   mongo3:27017 SECONDARY
+=== mongo1 rejoined as SECONDARY
