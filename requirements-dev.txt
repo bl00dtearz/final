@@ -1,0 +1,4 @@
+# Everything needed to run the tests locally and in CI
+-r services/order_service/requirements.txt
+pytest==8.3.4
+httpx==0.28.1
