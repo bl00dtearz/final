@@ -46,7 +46,10 @@ jobs:
           for SERVICE in services/order_service services/payment_worker functions/notification; do
             [ -d "$SERVICE" ] || continue   # a component that is not written yet
             NAME=$(basename "$SERVICE" | tr '_' '-')
-            IMAGE="ghcr.io/$OWNER/$NAME"
-            docker build -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" "$SERVICE"
+            # Prefix "final-" and the source label link each package to this repository,
+            # so the workflow's GITHUB_TOKEN is allowed to push it.
+            IMAGE="ghcr.io/$OWNER/final-$NAME"
+            docker build --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+              -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" "$SERVICE"
             docker push --all-tags "$IMAGE"
           done
