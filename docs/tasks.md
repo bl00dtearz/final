@@ -21,10 +21,10 @@ Priority: P1 — blocks other tasks, P2 — required, P3 — documentation / pol
 | 4 | MongoDB replica set + MinIO | B | 3-node rs0 starts with compose, primary elected automatically; MinIO healthy | P1 | 3 | 12.12 | done | PR #6 |
 | 5 | order-service | A | POST 202 + id, GET status, validation, 503 on storage/queue failure, `served_by`; ≥8 unit tests | P1 | 2 | 12.12 | done | PR #3 |
 | 6 | CI: unit tests + packaging | A | GitHub Actions on every push; images built only after green tests | P1 | 5 | 12.12 | done | PR #4 |
-| 7 | RabbitMQ + nginx + 2 API instances | A | requests alternate between 2 instances (`served_by`); queue durable | P1 | 4, 5 | 12.12 | todo | |
-| 8 | notification function | B | `handler(event, context)` + Lambda emulation; validation; cold start flag; tests | P2 | 3 | 12.12 | todo | |
-| 9 | payment-worker | B | ack after save, idempotent claim, DLQ, receipt to MinIO, function call; tests | P1 | 3, 4, 8 | 12.12 | todo | |
-| 10 | CI integration test | A | full stack in CI, end-to-end test through nginx green | P2 | 7, 9 | 13.12 | todo | |
+| 7 | RabbitMQ + nginx + 2 API instances | A | requests alternate between 2 instances (`served_by`); queue durable | P1 | 4, 5 | 12.12 | done | PR #7 |
+| 8 | notification function | B | `handler(event, context)` + Lambda emulation; validation; cold start flag; tests | P2 | 3 | 12.12 | done | PR #8 |
+| 9 | payment-worker | B | ack after save, idempotent claim, DLQ, receipt to MinIO, function call; tests | P1 | 3, 4, 8 | 12.12 | done | PR #9 |
+| 10 | CI integration test | A | full stack in CI, end-to-end test through nginx green | P2 | 7, 9 | 13.12 | done | PR #10 |
 | 11 | Failure scenario 1: API instance | A | `scripts/fail_api.sh`, `logs/api_failure.log`, explanation | P2 | 7 | 14.12 | todo | |
 | 12 | Failure scenario 2: primary DB node | B | `scripts/fail_db.sh`, `logs/db_failover.log`, timeline + CAP | P2 | 4, 7 | 14.12 | todo | |
 | 13 | Architecture document | B | `docs/architecture.md`: diagram, decisions, CAP, scaling, F1–F10 | P3 | 9 | 15.12 | todo | |
@@ -46,3 +46,5 @@ Priority: P1 — blocks other tasks, P2 — required, P3 — documentation / pol
 | Date | Participants | Decisions |
 |---|---|---|
 | 11.12 | A, B | Roles fixed as above; contract first (tasks 2–3), then code; branch protection: PR + 1 approval + green CI |
+| 15.12 | A, B | Contracts and API merged; MinIO image replaced (Docker Hub); order of the remaining PRs: #7 → function → worker → CI integration |
+| 16.12 | A, B | End-to-end works (PAID / PAYMENT_FAILED); remaining: failure scenarios, architecture, README, presentation, tag v1.0-final |
