@@ -24,9 +24,34 @@ jobs:
       - name: Run unit tests (API, worker, function)
         run: pytest -v
 
+  integration-tests:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test client
+        run: pip install pytest==8.3.4 requests==2.32.3
+      - name: Create .env (example values, used only inside this CI runner)
+        run: cp .env.example .env
+      - name: Start the whole stack
+        run: docker compose up -d --build
+      - name: Wait until the API is ready
+        run: bash scripts/wait_ready.sh
+      - name: Run end-to-end tests through nginx
+        run: pytest -m integration -v
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+
   # Packaging only after green tests, and only for main.
   package:
-    needs: [unit-tests]
+    needs: [unit-tests, integration-tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
