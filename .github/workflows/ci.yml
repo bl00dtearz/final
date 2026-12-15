@@ -41,7 +41,7 @@ jobs:
       - name: Wait until the API is ready
         run: bash scripts/wait_ready.sh
       - name: Run end-to-end tests through nginx
-        run: pytest -m integration -v
+        run: pytest tests/integration -m integration -v
       - name: Show logs on failure
         if: failure()
         run: docker compose logs --no-color
