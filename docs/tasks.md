@@ -15,12 +15,12 @@ Priority: P1 — blocks other tasks, P2 — required, P3 — documentation / pol
 
 | # | Task | Owner | Expected result | Priority | Depends on | Due | Status | Link |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Roles and task board | A | this file merged, reviewed by B | P1 | — | 11.12 | todo | |
-| 2 | REST contract | A | `api/openapi.yaml` v1.0: methods, fields, errors 400/404/422/503, timeouts; approved by B | P1 | 1 | 11.12 | todo | |
-| 3 | Message contract | B | `api/messages.md` v1.0: queue, fields, ack/retry/DLQ rules, function event; approved by A | P1 | 1 | 11.12 | todo | |
-| 4 | MongoDB replica set + MinIO | B | 3-node rs0 starts with compose, primary elected automatically; MinIO healthy | P1 | 3 | 12.12 | todo | |
-| 5 | order-service | A | POST 202 + id, GET status, validation, 503 on storage/queue failure, `served_by`; ≥8 unit tests | P1 | 2 | 12.12 | todo | |
-| 6 | CI: unit tests + packaging | A | GitHub Actions on every push; images built only after green tests | P1 | 5 | 12.12 | todo | |
+| 1 | Roles and task board | A | this file merged, reviewed by B | P1 | — | 11.12 | done | PR #1 |
+| 2 | REST contract | A | `api/openapi.yaml` v1.0: methods, fields, errors 400/404/422/503, timeouts; approved by B | P1 | 1 | 11.12 | done | PR #2 |
+| 3 | Message contract | B | `api/messages.md` v1.0: queue, fields, ack/retry/DLQ rules, function event; approved by A | P1 | 1 | 11.12 | done | PR #5 |
+| 4 | MongoDB replica set + MinIO | B | 3-node rs0 starts with compose, primary elected automatically; MinIO healthy | P1 | 3 | 12.12 | done | PR #6 |
+| 5 | order-service | A | POST 202 + id, GET status, validation, 503 on storage/queue failure, `served_by`; ≥8 unit tests | P1 | 2 | 12.12 | done | PR #3 |
+| 6 | CI: unit tests + packaging | A | GitHub Actions on every push; images built only after green tests | P1 | 5 | 12.12 | done | PR #4 |
 | 7 | RabbitMQ + nginx + 2 API instances | A | requests alternate between 2 instances (`served_by`); queue durable | P1 | 4, 5 | 12.12 | todo | |
 | 8 | notification function | B | `handler(event, context)` + Lambda emulation; validation; cold start flag; tests | P2 | 3 | 12.12 | todo | |
 | 9 | payment-worker | B | ack after save, idempotent claim, DLQ, receipt to MinIO, function call; tests | P1 | 3, 4, 8 | 12.12 | todo | |
@@ -38,7 +38,8 @@ Priority: P1 — blocks other tasks, P2 — required, P3 — documentation / pol
 
 | Date | Change | Reason | Agreed in |
 |---|---|---|---|
-| | | | |
+| 15.12 | Tasks 4–10 moved by 2–3 days | contract PRs were approved later than planned (14–15.12) | PR #1–#6 discussion |
+| 15.12 | GHCR image names prefixed with `final-` | first package run on main failed with `denied` | PR for task 7 |
 
 ## Meeting notes
 
