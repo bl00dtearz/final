@@ -101,6 +101,11 @@ services:
       order-service-2: {condition: service_healthy}
     restart: unless-stopped
 
+  # ---------- serverless function (local Lambda emulation) ----------
+  notification-function:
+    build: ./functions/notification
+    restart: unless-stopped
+
 volumes:
   mongo1-data:
   mongo2-data:
