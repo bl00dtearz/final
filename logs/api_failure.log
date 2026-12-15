@@ -1,0 +1,36 @@
+=== 2026-12-15 19:48:19 step 1: both instances are running
+19:48:19.968 POST /orders -> 202 served_by=order-service-1
+19:48:19.992 POST /orders -> 202 served_by=order-service-2
+19:48:20.140 POST /orders -> 202 served_by=order-service-1
+19:48:20.356 POST /orders -> 202 served_by=order-service-2
+=== 2026-12-15 19:48:20 step 2: docker compose stop order-service-1
+ Container order-processing-order-service-1-1 Stopping 
+ Container order-processing-order-service-1-1 Stopped 
+19:48:22.897 POST /orders -> 202 served_by=order-service-2
+19:48:22.920 POST /orders -> 202 served_by=order-service-2
+19:48:22.942 POST /orders -> 202 served_by=order-service-2
+19:48:22.963 POST /orders -> 202 served_by=order-service-2
+19:48:22.984 POST /orders -> 202 served_by=order-service-2
+19:48:23.596 POST /orders -> 202 served_by=order-service-2
+19:48:23.269 POST /orders -> 202 served_by=order-service-2
+19:48:23.476 POST /orders -> 202 served_by=order-service-2
+=== 2026-12-15 19:48:23 step 3: docker compose start order-service-1
+ Container order-processing-mongo3-1 Waiting 
+ Container order-processing-mongo1-1 Waiting 
+ Container order-processing-mongo2-1 Waiting 
+ Container order-processing-mongo1-1 Healthy 
+ Container order-processing-mongo2-1 Healthy 
+ Container order-processing-mongo3-1 Healthy 
+ Container order-processing-mongo-init-1 Starting 
+ Container order-processing-mongo-init-1 Started 
+ Container order-processing-rabbitmq-1 Waiting 
+ Container order-processing-mongo-init-1 Waiting 
+ Container order-processing-rabbitmq-1 Healthy 
+ Container order-processing-mongo-init-1 Exited 
+ Container order-processing-order-service-1-1 Starting 
+ Container order-processing-order-service-1-1 Started 
+19:48:34.885 POST /orders -> 202 served_by=order-service-2
+19:48:34.936 POST /orders -> 202 served_by=order-service-2
+19:48:35.256 POST /orders -> 202 served_by=order-service-1
+19:48:35.740 POST /orders -> 202 served_by=order-service-2
+=== result: 16 accepted (202), 0 failed
