@@ -47,15 +47,16 @@ services:
 
   # ---------- object storage for receipts (S3-compatible) ----------
   minio:
-    image: minio/minio:latest
-    command: ["server", "/data", "--console-address", ":9001"]
+    # MinIO stopped publishing images to Docker Hub in 2025 (minio/minio cannot be pulled).
+    # The Bitnami legacy build runs the same MinIO server with the same settings.
+    image: bitnamilegacy/minio:latest
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set it in .env}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set it in .env}
     ports: ["9001:9001"]          # web console
-    volumes: [minio-data:/data]
+    volumes: [minio-data:/bitnami/minio/data]
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "curl", "-fs", "http://localhost:9000/minio/health/live"]
       interval: 5s
       timeout: 5s
       retries: 20
